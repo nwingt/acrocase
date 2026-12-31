@@ -1,6 +1,6 @@
 {
-  "name": "eslint-plugin-acrocase",
-  "version": "0.1.1-nwingt.1",
+  "name": "@nwingt/acrocase",
+  "version": "0.2.0",
   "description": "A single ESLint rule, acrocase/acrocase, that keeps acronyms uppercase in identifiers.",
   "keywords": [
     "eslint",
@@ -16,7 +16,7 @@
     "type": "git",
     "url": "git+https://github.com/nwingt/acrocase.git"
   },
-  "homepage": "https://acrocase.org",
+  "homepage": "https://github.com/nwingt/acrocase",
   "peerDependencies": {
     "eslint": ">=9"
   },
@@ -46,5 +46,8 @@
       "import": "./index.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

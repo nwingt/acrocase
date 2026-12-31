@@ -1,4 +1,6 @@
-# eslint-plugin-acrocase
+# @nwingt/acrocase
+
+A fork of [eslint-plugin-acrocase](https://github.com/bikeshaving/acrocase) that leaves `ID` inside other acronyms alone and adds the `properties` option.
 
 A single ESLint rule, `acrocase/acrocase`, that keeps acronyms uppercase in
 identifiers.
@@ -6,12 +8,12 @@ identifiers.
 **A**cronyms **C**onsistently **R**etain **O**riginal **Case**
 
 ```bash
-npm install --save-dev eslint-plugin-acrocase
+npm install --save-dev @nwingt/acrocase
 ```
 
 ```js
 // eslint.config.js
-import acrocase from 'eslint-plugin-acrocase';
+import acrocase from '@nwingt/acrocase';
 
 export default [
   { plugins: { acrocase }, rules: { 'acrocase/acrocase': ['error'] } },
