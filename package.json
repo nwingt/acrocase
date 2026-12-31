@@ -1,6 +1,6 @@
 {
   "name": "@nwingt/acrocase",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A single ESLint rule, acrocase/acrocase, that keeps acronyms uppercase in identifiers.",
   "keywords": [
     "eslint",

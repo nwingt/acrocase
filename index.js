@@ -593,14 +593,17 @@ var dictionary_default = {
 };
 
 // src/index.ts
+var NOT_PLURALS = /* @__PURE__ */ new Set(["Ios"]);
 function buildAcronymPatterns(acronyms) {
   const patterns = [];
+  const known = new Set(acronyms);
   for (const acronym of acronyms) {
     const titleCase = acronym.charAt(0).toUpperCase() + acronym.slice(1).toLowerCase();
     if (titleCase !== acronym) {
+      const plural = known.has(`${acronym}S`) || NOT_PLURALS.has(`${titleCase}s`) ? "" : "s?";
       patterns.push({
         pattern: new RegExp(
-          `(?<=^|[a-z])${titleCase}(?=[A-Z]|$|[^a-zA-Z])`,
+          `(?<=^|[a-z])${titleCase}(?=${plural}(?:[A-Z]|$|[^a-zA-Z]))`,
           "g"
         ),
         acronym,
@@ -617,7 +620,7 @@ function buildExceptionPatterns(exceptions) {
     if (incorrect !== correct) {
       patterns.push({
         pattern: new RegExp(
-          `(?<![A-Z])${incorrect}(?=[A-Z][a-z]|$|[^a-zA-Z])`,
+          `(?<![A-Z])${incorrect}(?=[A-Z][a-z]|$|[^a-zA-Z]|s(?:[A-Z]|$|[^a-zA-Z]))`,
           "g"
         ),
         incorrect,
