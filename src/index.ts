@@ -3,7 +3,7 @@ import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import dictionary from './dictionary.json' with { type: 'json' };
 
 type MessageId = 'incorrectAcronym' | 'incorrectException';
-type Options = [{ acronyms?: string[] }?];
+type Options = [{ acronyms?: string[]; properties?: 'always' | 'never' }?];
 
 /** An acronym and the miscased form to look for: URL, and Url. */
 interface AcronymPattern {
@@ -147,6 +147,12 @@ const acrocase: TSESLint.RuleModule<MessageId, Options> = {
             items: { type: 'string' },
             description: 'Additional acronyms to enforce.',
           },
+          properties: {
+            type: 'string',
+            enum: ['always', 'never'],
+            description:
+              'Whether to check data members: object keys, class fields, accessors and type members.',
+          },
         },
         additionalProperties: false,
       },
@@ -177,6 +183,7 @@ const acrocase: TSESLint.RuleModule<MessageId, Options> = {
     const exceptions = Object.keys(dictionary.exceptions);
     const acronymPatterns = buildAcronymPatterns(acronyms);
     const exceptionPatterns = buildExceptionPatterns(exceptions);
+    const checkProperties = options.properties !== 'never';
 
     function check(node: TSESTree.Identifier) {
       const name = node.name;
@@ -253,7 +260,9 @@ const acrocase: TSESLint.RuleModule<MessageId, Options> = {
       // are somebody else's name to choose, so neither is reported.
       'Property > Identifier.key'(node: TSESTree.Identifier) {
         const property = node.parent as TSESTree.Property;
+        // A method is behaviour rather than data, so it is always checked.
         if (
+          (!checkProperties && !property.method) ||
           property.computed ||
           property.shorthand ||
           property.parent.type === 'ObjectPattern'
@@ -264,13 +273,9 @@ const acrocase: TSESLint.RuleModule<MessageId, Options> = {
       },
 
       'MethodDefinition > Identifier.key'(node: TSESTree.Identifier) {
-        if (!(node.parent as TSESTree.MethodDefinition).computed) {
-          check(node);
-        }
-      },
-
-      'PropertyDefinition > Identifier.key'(node: TSESTree.Identifier) {
-        if (!(node.parent as TSESTree.PropertyDefinition).computed) {
+        const method = node.parent as TSESTree.MethodDefinition;
+        const isAccessor = method.kind === 'get' || method.kind === 'set';
+        if (!method.computed && (checkProperties || !isAccessor)) {
           check(node);
         }
       },
@@ -283,8 +288,13 @@ const acrocase: TSESLint.RuleModule<MessageId, Options> = {
         check(node.id);
       },
 
-      'TSPropertySignature > Identifier.key'(node: TSESTree.Identifier) {
-        if (!(node.parent as TSESTree.TSPropertySignature).computed) {
+      'PropertyDefinition > Identifier.key, TSPropertySignature > Identifier.key'(
+        node: TSESTree.Identifier,
+      ) {
+        const member = node.parent as
+          | TSESTree.PropertyDefinition
+          | TSESTree.TSPropertySignature;
+        if (checkProperties && !member.computed) {
           check(node);
         }
       },

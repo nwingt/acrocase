@@ -110,6 +110,31 @@ test('reports miscased acronyms through the rule API', () => {
   });
 });
 
+test('leaves property names alone when asked to', () => {
+  const options = [{ properties: 'never' }];
+
+  ruleTester.run('acrocase', rule, {
+    valid: [
+      { code: 'const o = { parseUrl: 1 };', options },
+      { code: 'interface O { parseUrl: string }', options },
+      { code: "class Foo { apiUrl = ''; }", options },
+      { code: "class Foo { get apiUrl() { return ''; } }", options },
+    ],
+    invalid: [
+      { code: 'const parseUrl = { a: 1 };', options, errors: [acronym] },
+      { code: 'interface HttpOptions { a: 1 }', options, errors: [acronym] },
+      // A method is behaviour, not data, wherever it is declared.
+      { code: 'class Foo { toXml() {} }', options, errors: [acronym] },
+      { code: 'const o = { toXml() {} };', options, errors: [acronym] },
+      {
+        code: 'const o = { parseUrl: 1 };',
+        options: [{ properties: 'always' }],
+        errors: [acronym],
+      },
+    ],
+  });
+});
+
 test('accepts project acronyms on top of the dictionary', () => {
   ruleTester.run('acrocase', rule, {
     valid: [
