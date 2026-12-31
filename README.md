@@ -55,9 +55,10 @@ choose: imported bindings, destructuring keys and computed keys.
 
 ## Options
 
-| Option     | Default | |
-| ---------- | ------- | - |
-| `acronyms` | `[]`    | Additional acronyms to enforce, on top of the dictionary. |
+| Option       | Default    | |
+| ------------ | ---------- | - |
+| `acronyms`   | `[]`       | Additional acronyms to enforce, on top of the dictionary. |
+| `properties` | `'always'` | `'never'` skips object keys, class fields, accessors and type members. |
 
 ```js
 // eslint.config.js
@@ -68,6 +69,10 @@ export default [
   },
 ];
 ```
+
+Property names often mirror a wire format or a stored document, which the code
+that declares them is not free to rename. Variables, functions, parameters,
+methods, classes and type names are still reported.
 
 ## Why there is no fix
 
