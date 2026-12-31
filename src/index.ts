@@ -26,20 +26,31 @@ interface Violation {
   index: number;
 }
 
+// Titlecase forms that end in "s" without being a plural: Ios is iOS,
+// not several IO.
+const NOT_PLURALS = new Set(['Ios']);
+
 function buildAcronymPatterns(acronyms: string[]): AcronymPattern[] {
   const patterns: AcronymPattern[] = [];
+  const known = new Set(acronyms);
 
   for (const acronym of acronyms) {
     const titleCase =
       acronym.charAt(0).toUpperCase() + acronym.slice(1).toLowerCase();
     if (titleCase !== acronym) {
+      // A plural keeps its lowercase "s": Urls becomes URLs. Https is left
+      // to HTTPS, which is an acronym of its own.
+      const plural =
+        known.has(`${acronym}S`) || NOT_PLURALS.has(`${titleCase}s`)
+          ? ''
+          : 's?';
       // The lookbehind accepts the start of the name as a boundary, which is
       // what catches PascalCase leading acronyms like HtmlParser. A lowercase
       // leading acronym (xmlDoc) never matches the titlecase form at all, so
       // camelCase names keep their lowercase first word.
       patterns.push({
         pattern: new RegExp(
-          `(?<=^|[a-z])${titleCase}(?=[A-Z]|$|[^a-zA-Z])`,
+          `(?<=^|[a-z])${titleCase}(?=${plural}(?:[A-Z]|$|[^a-zA-Z]))`,
           'g',
         ),
         acronym,
@@ -59,9 +70,10 @@ function buildExceptionPatterns(exceptions: string[]): ExceptionPattern[] {
     if (incorrect !== correct) {
       // Only a whole word counts. Inside a longer run of capitals the match
       // is part of another acronym, at either end: UUID and SSID, IDE and IDL.
+      // A plural "s" ends the word as well: IDs becomes Ids.
       patterns.push({
         pattern: new RegExp(
-          `(?<![A-Z])${incorrect}(?=[A-Z][a-z]|$|[^a-zA-Z])`,
+          `(?<![A-Z])${incorrect}(?=[A-Z][a-z]|$|[^a-zA-Z]|s(?:[A-Z]|$|[^a-zA-Z]))`,
           'g',
         ),
         incorrect,

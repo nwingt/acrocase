@@ -40,6 +40,11 @@ class HttpClient {} //   Acronym 'Http' should be 'HTTP'. Use 'HTTPClient'.
 A leading acronym follows the casing of the identifier it starts, so `xmlDoc`
 and `jsonData` are correct as written while `HtmlParser` is not.
 
+A plural keeps its lowercase "s": `imageURLs` is correct and `imageUrls` is
+reported. An acronym that ends in S is never read as the plural of a shorter
+one, so add yours to `acronyms` when it is: with `GCS` listed, `uploadToGcs`
+becomes `uploadToGCS` rather than `uploadToGCs`.
+
 Some abbreviations only look like acronyms. `Id` is short for "identifier", not
 an initialism, so `userId` is correct and `userID` is reported.
 

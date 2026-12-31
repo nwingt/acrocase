@@ -59,6 +59,14 @@ test('reports miscased acronyms through the rule API', () => {
       'const networkSSID = 1;',
       'const openIDEWindow = 1;',
 
+      // A plural keeps its lowercase "s".
+      'const imageURLs = [];',
+      'const userIds = [];',
+      // Not plurals: HTTPS is its own acronym, and Ios is iOS.
+      'const isHTTPSOnly = true;',
+      'const isIos = true;',
+      'const iosVersion = 1;',
+
       // Names declared elsewhere are not ours to judge.
       "import { parseUrl } from './m';\nparseUrl();",
       'const { parseUrl } = obj;',
@@ -106,6 +114,14 @@ test('reports miscased acronyms through the rule API', () => {
       { code: 'const getUserID = null;', errors: [exception] },
       { code: 'const isIDAvailable = true;', errors: [exception] },
       { code: 'class IDToken {}', errors: [exception] },
+
+      // Plurals are held to the same casing.
+      { code: 'const imageUrls = [];', errors: [acronym] },
+      { code: 'const getUrlsByKey = null;', errors: [acronym] },
+      { code: 'function listApis() {}', errors: [acronym] },
+      { code: 'const isHttpsOnly = true;', errors: [acronym] },
+      { code: 'const userIDs = [];', errors: [exception] },
+      { code: 'const getIDsByKey = null;', errors: [exception] },
     ],
   });
 });
@@ -154,6 +170,18 @@ test('accepts project acronyms on top of the dictionary', () => {
         code: 'const parseGcp = 1;',
         options: [{ acronyms: ['GCP'] }],
         errors: [acronym],
+      },
+      // A project acronym that ends in S is not the plural of a shorter one:
+      // GCS, not several GC.
+      {
+        code: 'const uploadToGcs = 1;',
+        options: [{ acronyms: ['GCS'] }],
+        errors: [
+          {
+            message:
+              "Acronym 'Gcs' should be 'GCS' in 'uploadToGcs'. Use 'uploadToGCS' instead.",
+          },
+        ],
       },
     ],
   });
